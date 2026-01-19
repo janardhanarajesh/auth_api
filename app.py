@@ -1,25 +1,39 @@
 from flask import Flask,request,jsonify,session
 from flask_cors import CORS
 import sqlite3
+import os
 app=Flask(__name__)
 CORS(app)
 app.secret_key="secret"
-path="/var/data/database.db"
+app = Flask(__name__)
+
+# Path for Render persistent disk
+DB_DIR = "/var/data"
+DB_PATH = os.path.join(DB_DIR, "users.db")
+
+# ---------- CREATE FOLDER + DB ----------
 def init_db():
-    conn=sqlite3.connect(path)
-    cursor=conn.cursor()
-    cursor.execute("""
-    CREATE TABLE user IF NOT EXISTS(
-               id INTEGER PRIMARY KEY AUTOINCREMENT,
-               username TEXT,
-               password TEXT
-               )
+    # Make sure /var/data folder exists
+    os.makedirs(DB_DIR, exist_ok=True)
+
+    conn = sqlite3.connect(DB_PATH)
+    cur = conn.cursor()
+
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT,
+            password TEXT
+        )
     """)
+
     conn.commit()
     conn.close()
+
 init_db()
+
 def con_db():
-    conn=sqlite3.connect(path)
+    conn=sqlite3.connect(DB_PATH)
     conn.row_factory=sqlite3.Row
     return conn
 @app.route("/")
