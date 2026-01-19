@@ -5,22 +5,16 @@ import os
 app=Flask(__name__)
 CORS(app)
 app.secret_key="secret"
-app = Flask(__name__)
-
-# Path for Render persistent disk
 DB_DIR = "/var/data"
-DB_PATH = os.path.join(DB_DIR, "users.db")
-
-# ---------- CREATE FOLDER + DB ----------
+DB_PATH = os.path.join(DB_DIR, "user.db")
 def init_db():
-    # Make sure /var/data folder exists
     os.makedirs(DB_DIR, exist_ok=True)
 
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
 
     cur.execute("""
-        CREATE TABLE IF NOT EXISTS users (
+        CREATE TABLE IF NOT EXISTS user (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             username TEXT,
             password TEXT
@@ -48,6 +42,8 @@ def register():
     cur=conn.cursor()
     data=cur.execute("SELECT * FROM user WHERE username=?",(username,)).fetchall()
     if data:
+        conn.commit()
+        conn.close()
         return jsonify({
             "status":"user already found"
         })
@@ -66,6 +62,8 @@ def login():
     conn=con_db()
     cursor=conn.cursor()
     data=cursor.execute("SELECT * FROM user WHERE username=? AND password=?",(username,password)).fetchall()
+    conn.commit()
+    conn.close()
     if data:
         session["username"]=username
         return jsonify({
